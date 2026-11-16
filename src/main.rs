@@ -1,14 +1,19 @@
-struct Person {
-    age: u32,
-    name: String
-}
+
 
 fn main(){
-    let adam = Person{
-        age: 32,
-        name: "Adam".to_string()
-    };
+    // let username:Option<String> = Some("adam".to_string());
+    // let username:Option<String> = None;
+    
+    // match username {
+    //     Some(u) => println!("Welcome, with username {}", u),
+    //     None => println!("No username is found")
+    // }
 
-    // println!("Hello {adam.name}"); // error can not access struct names directly in formated strin
-    println!("Hello {}, you are {} years old", adam.name, adam.age);
+    let parse: Result<u32, _> = "42a".parse::<u32>();
+
+    match parse {
+        Ok(p) => println!("Parsed the string {}", p),
+        Err(_) => println!("Not correct string")
+    }
+
 }
