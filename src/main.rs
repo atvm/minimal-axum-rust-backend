@@ -1,19 +1,19 @@
+use axum::{routing::get, Router};
 
+#[tokio::main]
+async fn main() {
+    let app = Router::new()
+        .route("/", get(root));
 
-fn main(){
-    // let username:Option<String> = Some("adam".to_string());
-    // let username:Option<String> = None;
+    let listener = tokio::net::TcpListener::bind
+        ("0.0.0.0:3000").await.unwrap();
     
-    // match username {
-    //     Some(u) => println!("Welcome, with username {}", u),
-    //     None => println!("No username is found")
-    // }
 
-    let parse: Result<u32, _> = "42a".parse::<u32>();
+    println!("running on http://localhost:3000");
 
-    match parse {
-        Ok(p) => println!("Parsed the string {}", p),
-        Err(_) => println!("Not correct string")
-    }
+    axum::serve(listener, app).await.unwrap();
+}
 
+async fn root() -> &'static str {
+    "Taskr is alive"
 }
