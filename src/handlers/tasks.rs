@@ -59,3 +59,16 @@ pub async fn update_task(
 
     Ok(Json(task.clone()))
 }
+
+pub async fn delete_task(
+    State(state): State<AppState>,
+    Path(id): Path<u32>,
+) -> Result<StatusCode, StatusCode> {
+    let mut tasks = state.tasks.lock().unwrap();
+    // why remove instead of get? because we want to TAKE the task out of the map,
+    // remove returns the owned Task if the key existed, otherwise None
+    tasks
+        .remove(&id)
+        .map(|_| StatusCode::NO_CONTENT)
+        .ok_or(StatusCode::NOT_FOUND)
+}
