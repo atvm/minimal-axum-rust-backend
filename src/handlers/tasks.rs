@@ -1,0 +1,60 @@
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    Json,
+};
+
+use crate::models::{CreateTask, Task, UpdateTask};
+use crate::state::AppState;
+
+pub async fn list_tasks(State(state): State<AppState>) -> Json<Vec<Task>> {
+    let tasks = state.tasks.lock().unwrap();
+    Json(tasks.values().cloned().collect())
+}
+
+pub async fn get_task(
+    State(state): State<AppState>,
+    Path(id): Path<u32>,
+) -> Result<Json<Task>, StatusCode> {
+    state
+        .tasks
+        .lock()
+        .unwrap()
+        .get(&id)
+        .cloned()
+        .map(Json)
+        .ok_or(StatusCode::NOT_FOUND)
+}
+
+pub async fn create_task(
+    State(state): State<AppState>,
+    Json(payload): Json<CreateTask>,
+) -> (StatusCode, Json<Task>) {
+    let mut tasks = state.tasks.lock().unwrap();
+    let id = tasks.keys().max().copied().unwrap_or(0) + 1;
+    let task = Task {
+        id,
+        title: payload.title,
+        done: false,
+    };
+    tasks.insert(id, task.clone());
+    (StatusCode::CREATED, Json(task))
+}
+
+pub async fn update_task(
+    State(state): State<AppState>,
+    Path(id): Path<u32>,
+    Json(payload): Json<UpdateTask>,
+) -> Result<Json<Task>, StatusCode> {
+    let mut tasks = state.tasks.lock().unwrap();
+    let task = tasks.get_mut(&id).ok_or(StatusCode::NOT_FOUND)?;
+
+    if let Some(title) = payload.title {
+        task.title = title;
+    }
+    if let Some(done) = payload.done {
+        task.done = done;
+    }
+
+    Ok(Json(task.clone()))
+}
