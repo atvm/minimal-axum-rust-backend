@@ -30,6 +30,7 @@ pub async fn create_task(
 ) -> (StatusCode, Json<Task>) {
     let mut tasks = state.tasks.lock().unwrap();
     let mut next_id = state.next_id.lock().unwrap();
+    // edit: here we do NOT need id var 
     let id = *next_id;
     *next_id += 1;
     let task = Task {
@@ -37,6 +38,7 @@ pub async fn create_task(
         title: payload.title,
         done: false,
     };
+    // why task.clon()? since we will use it later inside "Json(task)"
     tasks.insert(id, task.clone());
     (StatusCode::CREATED, Json(task))
 }
@@ -47,6 +49,7 @@ pub async fn update_task(
     Json(payload): Json<UpdateTask>,
 ) -> Result<Json<Task>, StatusCode> {
     let mut tasks = state.tasks.lock().unwrap();
+    // why get_mut instead of get? because we want to make it mutable we wanna change it
     let task = tasks.get_mut(&id).ok_or(StatusCode::NOT_FOUND)?;
 
     if let Some(title) = payload.title {
