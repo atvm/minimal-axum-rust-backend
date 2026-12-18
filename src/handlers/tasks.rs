@@ -16,10 +16,8 @@ pub async fn get_task(
     State(state): State<AppState>,
     Path(id): Path<u32>,
 ) -> Result<Json<Task>, StatusCode> {
-    state
-        .tasks
-        .lock()
-        .unwrap()
+    let tasks = state.tasks.lock().unwrap();
+    tasks
         .get(&id)
         .cloned()
         .map(Json)
@@ -31,7 +29,9 @@ pub async fn create_task(
     Json(payload): Json<CreateTask>,
 ) -> (StatusCode, Json<Task>) {
     let mut tasks = state.tasks.lock().unwrap();
-    let id = tasks.keys().max().copied().unwrap_or(0) + 1;
+    let mut next_id = state.next_id.lock().unwrap();
+    let id = *next_id;
+    *next_id += 1;
     let task = Task {
         id,
         title: payload.title,

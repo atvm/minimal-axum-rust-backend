@@ -6,6 +6,7 @@ use crate::models::Task;
 #[derive(Clone)]
 pub struct AppState {
     pub tasks: Arc<Mutex<HashMap<u32, Task>>>,
+    pub next_id: Arc<Mutex<u32>>,
 }
 
 impl AppState {
@@ -39,6 +40,7 @@ impl AppState {
 
         Self {
             tasks: Arc::new(Mutex::new(tasks)),
+            next_id: Arc::new(Mutex::new(4)),
         }
     }
 }
