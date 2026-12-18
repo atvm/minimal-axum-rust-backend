@@ -30,16 +30,14 @@ pub async fn create_task(
 ) -> (StatusCode, Json<Task>) {
     let mut tasks = state.tasks.lock().unwrap();
     let mut next_id = state.next_id.lock().unwrap();
-    // edit: here we do NOT need id var 
-    let id = *next_id;
-    *next_id += 1;
     let task = Task {
-        id,
+        id: *next_id,
         title: payload.title,
         done: false,
     };
     // why task.clon()? since we will use it later inside "Json(task)"
-    tasks.insert(id, task.clone());
+    tasks.insert(task.id, task.clone());
+    *next_id += 1;
     (StatusCode::CREATED, Json(task))
 }
 
