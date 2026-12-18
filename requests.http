@@ -1,1 +1,77 @@
-GET http://localhost:3000/
+### REST Client file (VS Code "REST Client" extension or JetBrains HTTP client)
+### Make sure the server is running: cargo run
+
+@host = http://localhost:3000
+
+### Health check
+GET {{host}}/health
+
+### Root
+GET {{host}}/
+
+### List all tasks
+GET {{host}}/tasks
+
+### Get a single task
+GET {{host}}/tasks/1
+
+### Get a task that does not exist (expect 404)
+GET {{host}}/tasks/99
+
+### Create a task
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Write some Rust"
+}
+
+### Create another task
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Test the API with this file"
+}
+
+### Update a task (full)
+PATCH {{host}}/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Learn Rust (updated)",
+  "done": true
+}
+
+### Update a task (partial, only the title)
+PATCH {{host}}/tasks/2
+Content-Type: application/json
+
+{
+  "title": "Build API (renamed)"
+}
+
+### Update a task (partial, only done)
+PATCH {{host}}/tasks/2
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+### Update a task that does not exist (expect 404)
+PATCH {{host}}/tasks/99
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+### Delete a task (expect 204)
+DELETE {{host}}/tasks/1
+
+### Delete a task that does not exist (expect 404)
+DELETE {{host}}/tasks/99
+
+### Confirm the list changed
+GET {{host}}/tasks
